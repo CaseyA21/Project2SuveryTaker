@@ -6,6 +6,8 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.kotlinSerialization) // ** ADDED for Navigation **
+    alias(libs.plugins.ksp) // **ADDED** for Room
+    alias(libs.plugins.androidx.room) // **ADDED** for Room
 }
 
 kotlin {
@@ -30,6 +32,7 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.room.sqlite.wrapper) // **ADDED** for Room
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)
@@ -46,6 +49,7 @@ kotlin {
             val room_version = "2.8.4"
             implementation("andriodx.room:room-runtime:$room_version")
             implementation("androidx.room:room-ktx:${room_version}")
+            implementation(libs.androidx.sqlite.bundled) // **ADDED** for Room
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
@@ -91,4 +95,16 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+}
+
+dependencies {
+    add("kspAndroid", libs.androidx.room.compiler) // **ADDED** for Room
+    add("kspIosSimulatorArm64", libs.androidx.room.compiler) // **ADDED** for Room
+    // add("kspIosX64", libs.androidx.room.compiler) // **ADDED** for Room
+    add("kspIosArm64", libs.androidx.room.compiler) // **ADDED** for Room
+    debugImplementation(libs.compose.uiTooling)
+}
+
+room {
+    schemaDirectory("$projectDir/schemas")
 }

@@ -1,8 +1,33 @@
 package edu.moravian.survey.data
 
-// TODO: This is a dummy interface to allow us me to provide some code for you to work with
-//   You should remove it eventually once you have your actual data models defined
-//   (your data model classes should have an id property though)
-interface DummyHasId {
-    val id: Long
+import androidx.room.ConstructedBy
+import androidx.room.Database
+import androidx.room.RoomDatabase
+import androidx.room.RoomDatabaseConstructor
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+
+@Database(
+    entities = [
+        SurveyResultEntity::class,
+        QuestionAnswerEntity::class,
+    ],
+    version = 1,
+)
+@ConstructedBy(AppDatabaseConstructor::class)
+abstract class SurveyDatabase : RoomDatabase() {
+    abstract fun getDao(): SurveyDao
 }
+
+@Suppress("KotlinNoActualForExpect")
+expect object AppDatabaseConstructor : RoomDatabaseConstructor<SurveyDatabase> {
+    override fun initialize(): SurveyDatabase
+}
+
+fun getRoomDatabase(
+    builder: RoomDatabase.Builder<SurveyDatabase>,
+): SurveyDatabase = builder
+    .setDriver(BundledSQLiteDriver())
+    .setQueryCoroutineContext(Dispatchers.IO)
+    .build()
