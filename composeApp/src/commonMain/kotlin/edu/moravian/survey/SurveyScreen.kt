@@ -8,8 +8,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContentPadding
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -26,10 +30,12 @@ data object SurveyScreen
  */
 @Composable
 fun SurveyScreen(
+    viewModel: SurveyViewModel,
     onCompleted: () -> Unit,
 ) {
-    // TODO: complete (may need to add parameter(s))
     val scope = rememberCoroutineScope()
+    val survey by viewModel.currentSurvey.collectAsState()
+    val showErrors by viewModel.showErrors.collectAsState()
 
     Column(
         modifier = Modifier
@@ -37,7 +43,22 @@ fun SurveyScreen(
             .fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        // TODO: complete
+        SurveyView(
+            survey = survey,
+            showErrors = showErrors,
+            onAnswer = { updatedSurvey -> viewModel.updateSurvey(updatedSurvey) }
+        )
+
+        Button(
+            onClick = {
+                if (viewModel.submitSurvey()) {
+                    onCompleted()
+                }
+            },
+            modifier = Modifier.fillMaxWidth().padding(10.dp)
+        ) {
+            Text("Submit")
+        }
     }
 }
 
