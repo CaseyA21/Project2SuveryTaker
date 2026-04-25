@@ -12,6 +12,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -28,8 +29,9 @@ import surveytaker.composeapp.generated.resources.*
  */
 @Composable
 fun App(database: SurveyDatabase) {
-    // TODO: complete (may need to add parameter(s))
     val navController = rememberNavController()
+    val dao = database.getDao()
+    val viewModel: SurveyViewModel = viewModel { SurveyViewModel(dao) }
     MaterialTheme {
         Scaffold(
             topBar = {
@@ -48,19 +50,39 @@ fun App(database: SurveyDatabase) {
             ) {
                 composable<HomeScreen> {
                     HomeScreen(
-                        onTakeSurvey = { navController.navigate(SurveyScreen) },
+                        viewModel = viewModel,
+                        onTakeSurvey = {
+                            viewModel.startNewSurvey()
+                            navController.navigate(SurveyScreen)
+                        },
                         onOpenHistory = { navController.navigate(HistoryScreen) },
                     )
                 }
-                composable<SurveyScreen> { SurveyScreen { navController.navigateUp() } }
-                composable<HistoryScreen> {
-                    HistoryScreen { surveyId ->
-                        navController.navigate(ViewSurveyScreenDest(surveyId))
-                    }
+
+                composable<SurveyScreen> {
+                    SurveyScreen(
+                        viewModel = viewModel,
+                        onCompleted = { navController.navigateUp() }
+                    )
                 }
+
+                composable<HistoryScreen> {
+                    HistoryScreen(
+                        viewModel = viewModel,
+                        onOpenSurvey = { surveyId ->
+                            navController.navigate(ViewSurveyScreenDest(surveyId))
+                        }
+                    )
+                }
+
                 composable<ViewSurveyScreenDest> { navBackStackEntry ->
-                    val surveyId = navBackStackEntry.toRoute<ViewSurveyScreenDest>().surveyId
-                    ViewSurveyScreen(surveyId)
+                    val surveyId = navBackStackEntry
+                        .toRoute<ViewSurveyScreenDest>().surveyId
+
+                    ViewSurveyScreen(
+                        surveyId = surveyId,
+                        viewModel = viewModel
+                    )
                 }
             }
         }
