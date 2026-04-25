@@ -15,8 +15,11 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import edu.moravian.survey.data.SurveyResultEntity
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.stringResource
@@ -37,9 +40,9 @@ data object HistoryScreen
  */
 @Composable
 fun HistoryScreen(
+    viewModel: SurveyViewModel,
     onOpenSurvey: (Long) -> Unit,
 ) {
-    // TODO: complete (may need to add parameter(s))
     Column(
         modifier =
             Modifier
@@ -48,11 +51,10 @@ fun HistoryScreen(
                 .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        val entries = emptyList<SurveyResultEntity>() //
+        val entries by viewModel.surveyHistory.collectAsState() //
 
         Text(stringResource(Res.string.history), style = MaterialTheme.typography.headlineSmall)
 
-        // TODO: show message if no surveys taken yet
         if (entries.isEmpty()) {
             Text(
                 text = "No surveys taken yet.",
