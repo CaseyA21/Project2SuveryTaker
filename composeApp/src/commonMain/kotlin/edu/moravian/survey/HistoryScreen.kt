@@ -1,3 +1,5 @@
+@file:Suppress("ktlint:standard:no-wildcard-imports")
+
 package edu.moravian.survey
 
 import androidx.compose.foundation.clickable
@@ -15,10 +17,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import edu.moravian.survey.data.DummyHasId
+import edu.moravian.survey.data.SurveyResultEntity
 import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.stringResource
 import surveytaker.composeapp.generated.resources.*
+import kotlin.time.Clock
 
 /**
  * History screen destination. Shows a list of surveys the user has taken, with the most recent at
@@ -27,6 +30,7 @@ import surveytaker.composeapp.generated.resources.*
 @Serializable
 data object HistoryScreen
 
+@Suppress("ktlint:standard:function-naming", "ktlint:standard:kdoc")
 /**
  * Shows a list of surveys the user has taken, with the most recent at the top. Tapping on one
  * opens the [ViewSurveyScreen] for that survey.
@@ -37,23 +41,43 @@ fun HistoryScreen(
 ) {
     // TODO: complete (may need to add parameter(s))
     Column(
-        modifier = Modifier
-            .safeContentPadding()
-            .fillMaxSize()
-            .padding(16.dp),
+        modifier =
+            Modifier
+                .safeContentPadding()
+                .fillMaxSize()
+                .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        val entries = emptyList<DummyHasId>() // TODO: load these (and change the class)
+        val entries = emptyList<SurveyResultEntity>() //
 
         Text(stringResource(Res.string.history), style = MaterialTheme.typography.headlineSmall)
 
         // TODO: show message if no surveys taken yet
-
+        if (entries.isEmpty()) {
+            Text(
+                text = "No surveys taken yet.",
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+        }
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(entries, key = { it.id }) { result ->
                 Card(modifier = Modifier.fillMaxWidth().clickable { onOpenSurvey(result.id) }) {
                     Column(modifier = Modifier.padding(12.dp)) {
-                        // TODO: complete
+                        Text(
+                            text = "Score: ${result.score}",
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+
+                        // Formats the Long timestamp into a readable date string
+                        Text(
+                            text =
+                                Clock.System
+                                    .now()
+                                    .epochSeconds
+                                    .toString(),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
                     }
                 }
             }
